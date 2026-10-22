@@ -1,0 +1,27 @@
+# Serves the built Vite SPA and reverse-proxies /api to the Django backend.
+#
+#   SITE_ADDRESS      ":80" = plain HTTP (default). Set a domain, e.g.
+#                     app.example.com, for automatic HTTPS.
+#   BACKEND_UPSTREAM  host:port of the Django container (default backend:8000).
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy {$BACKEND_UPSTREAM:backend:8000}
+	}
+
+	handle {
+		root * /srv
+
+		# Vite fingerprints everything under /assets, so it can be cached forever;
+		# index.html must always be revalidated so new deploys are picked up.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@html not path /assets/*
+		header @html Cache-Control "no-cache"
+
+		# SPA fallback: unknown paths (e.g. /customers) are client-side routes.
+		try_files {path} /index.html
+		file_server
+	}
+}

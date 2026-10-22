@@ -1,0 +1,44 @@
+# Demo app — Caddy-hosted React frontend + Django backend.
+#
+#   cp docker.env.example .env      # then edit it (secret key, OAuth, ...)
+#   podman compose up --build       # or: ./deploy.sh
+#
+# Open http://localhost:${HTTP_PORT:-8080}/. Caddy serves the SPA and proxies
+# /api to the backend, which is only reachable from inside the compose network.
+# App configuration (DJANGO_*, MYSQL_*, GOOGLE_*, ZOHO_*, ...) comes from .env.
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    # Lets the container reach a MySQL running on the host
+    # (MYSQL_HOST=host.docker.internal). Without MYSQL_DATABASE the backend
+    # uses SQLite stored in the backend_data volume.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - backend_data:/data
+    expose:
+      - "8000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # ":80" = plain HTTP. Set a domain (e.g. app.example.com) for automatic
+      # HTTPS — that also needs HTTP_PORT=80 and HTTPS_PORT=443.
+      - SITE_ADDRESS=${SITE_ADDRESS:-:80}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+
+volumes:
+  backend_data:
+  caddy_data:
+  caddy_config:

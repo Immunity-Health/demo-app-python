@@ -15,6 +15,14 @@ run.bat           # Windows equivalent
 ```
 - Django serves at `http://localhost:8000/`, React at `http://localhost:5173/` (Vite proxies `/api` to Django — see `frontend/vite.config.ts`).
 
+### Containers (podman, repo root)
+```bash
+cp docker.env.example .env   # first time only
+./deploy.sh                  # build + `podman compose up -d`; app at http://localhost:8080/
+```
+- `frontend/Caddyfile` serves the SPA and proxies `/api/*` to `backend:8000`; the frontend image builds with an empty `VITE_API_BASE_URL` so OAuth login links are same-origin.
+- Backend container runs migrations on start (`backend/docker/entrypoint.sh`); SQLite is at `SQLITE_PATH=/data/db.sqlite3` (volume) unless `MYSQL_DATABASE` is set. `DJANGO_BEHIND_PROXY=true` makes Django trust `X-Forwarded-Proto`.
+
 ### Backend (from `backend/`)
 ```bash
 python -m venv venv && source venv/bin/activate

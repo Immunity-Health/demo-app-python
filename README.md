@@ -34,6 +34,21 @@ Once running:
 - Django: `http://localhost:8000/`
 - React app: `http://localhost:5173/` (proxies `/api` requests to Django — see `frontend/vite.config.ts`)
 
+## Run with Containers (Caddy + Django)
+
+Caddy serves the built React app and reverse-proxies `/api` to Django, so everything is on one origin. Uses podman by default (docker if podman isn't installed; force with `CONTAINER_ENGINE=docker`).
+
+```bash
+cp docker.env.example .env   # set DJANGO_SECRET_KEY, SSO credentials, ...
+./deploy.sh                  # build + start detached
+```
+
+- App: `http://localhost:8080/` (change with `HTTP_PORT` in `.env`; keep `FRONTEND_URL` in sync).
+- Register OAuth redirect URIs as `<FRONTEND_URL>/api/auth/google/callback/` (and `/zoho/`).
+- SQLite lives in the `backend_data` volume; set `MYSQL_*` in `.env` to use MySQL instead.
+- For automatic HTTPS set `SITE_ADDRESS` to your domain with `HTTP_PORT=80`, `HTTPS_PORT=443`.
+- Files: `docker-compose.yml`, `frontend/Caddyfile`, `frontend/Dockerfile`, `backend/Dockerfile`.
+
 ## Manual Setup
 
 ### Backend
