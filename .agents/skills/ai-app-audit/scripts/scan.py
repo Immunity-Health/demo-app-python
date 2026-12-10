@@ -25,7 +25,7 @@ SKIP_DIRS = {
     ".git", "node_modules", "venv", ".venv", "env", "__pycache__", "dist", "build",
     ".next", ".nuxt", ".svelte-kit", "coverage", "htmlcov", ".pytest_cache",
     ".mypy_cache", ".ruff_cache", ".tox", "site-packages", ".idea", ".vscode",
-    ".turbo", "vendor", "graphify-out", ".claude", ".terraform",
+    ".turbo", "vendor", "graphify-out", ".claude", ".agents", ".terraform",
 }
 LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Pipfile.lock", "uv.lock"}
 TEXT_EXT = {
