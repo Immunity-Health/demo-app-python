@@ -89,7 +89,7 @@ npm run dev      # http://localhost:5173/
 
 Other scripts: `npm run build` (type-check + production build), `npm run preview`, `npm run lint`.
 
-## AES-256 PII Encryption Notes for security
+## AES-256 PII Encryption Notes
 
 In the Django `Customer` model:
 - `phone_encrypted` and `address_encrypted` are what gets stored in DB.
