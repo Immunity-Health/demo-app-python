@@ -6,7 +6,13 @@ import hashlib
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load variables from backend/.env (if present) into os.environ. Variables already
+# set in the real environment (e.g. docker-compose `env_file`) take precedence.
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv(
     "DJANGO_SECRET_KEY",
