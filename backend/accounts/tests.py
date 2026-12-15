@@ -1,8 +1,9 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Permission, Role
+from .views import _get_or_create_user
 
 User = get_user_model()
 
@@ -46,3 +47,29 @@ class CustomerApiPermissionTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("customer_api"))
         self.assertEqual(response.status_code, 200)
+
+
+class AdminEmailsTests(TestCase):
+    @override_settings(ADMIN_EMAILS={"boss@example.com"})
+    def test_listed_email_gets_admin_role(self):
+        user = _get_or_create_user("Boss@Example.com")
+        self.assertTrue(user.has_perm("customers.delete_customer"))
+        # idempotent on repeat login
+        _get_or_create_user("Boss@Example.com")
+        self.assertEqual(user.rbac_roles.count(), 1)
+
+    @override_settings(ADMIN_EMAILS={"boss@example.com"})
+    def test_existing_user_is_promoted_on_login(self):
+        User.objects.create_user(username="boss@example.com", email="boss@example.com")
+        user = _get_or_create_user("boss@example.com")
+        self.assertTrue(user.has_perm("customers.add_customer"))
+
+    @override_settings(ADMIN_EMAILS={"boss@example.com"})
+    def test_unlisted_email_gets_no_role(self):
+        user = _get_or_create_user("other@example.com")
+        self.assertFalse(user.has_perm("customers.view_customer"))
+
+    @override_settings(ADMIN_EMAILS=set())
+    def test_empty_setting_grants_nothing(self):
+        user = _get_or_create_user("boss@example.com")
+        self.assertFalse(user.has_perm("customers.view_customer"))

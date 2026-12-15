@@ -129,6 +129,10 @@ ZOHO_CLIENT_ID = os.getenv("ZOHO_CLIENT_ID", "")
 ZOHO_CLIENT_SECRET = os.getenv("ZOHO_CLIENT_SECRET", "")
 ZOHO_ACCOUNTS_DOMAIN = os.getenv("ZOHO_ACCOUNTS_DOMAIN", "https://accounts.zoho.com")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+# Comma-separated emails that are given the "Admin" role whenever they sign in via SSO.
+ADMIN_EMAILS = {
+    e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()
+}
 LOGIN_URL = f"{FRONTEND_URL}/login"
 
 # Logging: "stdout" for plain console logs (dev default), "otel" to export via OpenTelemetry OTLP.

@@ -5,6 +5,7 @@ from django.middleware.csrf import get_token
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from .models import Role, UserRole
 from .oauth import oauth
 
 User = get_user_model()
@@ -23,6 +24,10 @@ def _get_or_create_user(email, first_name="", last_name=""):
     if created:
         user.set_unusable_password()
         user.save()
+    if email.lower() in settings.ADMIN_EMAILS:
+        admin_role = Role.objects.filter(name="Admin").first()
+        if admin_role:
+            UserRole.objects.get_or_create(user=user, role=admin_role)
     return user
 
 
